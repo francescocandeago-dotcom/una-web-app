@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:3000/api
+
+### 1. Verifica che il server e il database rispondano (deve dare 200)
+GET {{baseUrl}}/salute
+
+### 2. Registra un utente di prova (se non l'hai già fatto)
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Mario",
+  "cognome": "Rossi",
+  "email": "mario.rossi@esempio.it",
+  "password": "Password123!"
+}
+
+### 3. Fai il Login per ottenere il Token JWT
+# @name login
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "mario.rossi@esempio.it",
+  "password": "Password123!"
+}
+
+### Salva in automatico il token dalla risposta precedente
+@token = {{login.response.body.token}}
+
+### 4. Legge le categorie (deve dare 200 e la lista)
+GET {{baseUrl}}/categorie
+Authorization: Bearer {{token}}
+
+### 5. Crea una nuova richiesta di permesso (deve dare 201 Created)
+POST {{baseUrl}}/richieste
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "categoriaId": 1,
+  "dataInizio": "2026-12-01",
+  "dataFine": "2026-12-03",
+  "motivazione": "Visita medica"
+}
+
+### 6. Legge tutte le richieste visibili all'utente (deve dare 200)
+GET {{baseUrl}}/richieste
+Authorization: Bearer {{token}}
+
+### 7. Modifica la richiesta con ID 1 (deve dare 200)
+PUT {{baseUrl}}/richieste/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "categoriaId": 1,
+  "dataInizio": "2026-12-05",
+  "dataFine": "2026-12-06",
+  "motivazione": "Motivo aggiornato"
+}
+
+### 8. Elimina la richiesta con ID 1 (deve dare 204 No Content)
+DELETE {{baseUrl}}/richieste/1
+Authorization: Bearer {{token}}
